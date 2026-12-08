@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star Stage โหวตการนำเสนอ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header>
+  <svg class="hero" viewBox="0 0 200 140" aria-hidden="true">
+    <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9d00"/></linearGradient></defs>
+    <g fill="url(#gold)">
+      <path d="M70 20h60v30a30 30 0 0 1-60 0z"/>
+      <path d="M92 78h16v26H92zM72 104h56v14H72z"/>
+      <path d="M70 28H50c0 22 10 32 26 33v-10c-10-2-15-8-16-15h10zM130 28h20c0 22-10 32-26 33v-10c10-2 15-8 16-15h-10z"/>
+    </g>
+    <path fill="#fff" d="M100 30l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>
+    <g class="twinkle" fill="#7ef9ff">
+      <path d="M28 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+      <path d="M172 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+      <path d="M160 10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+    </g>
+  </svg>
+  <h1>STAR STAGE</h1>
+  <p>เวทีประลองการนำเสนอ</p>
+  <div id="demo" class="badge" hidden>โหมดทดลอง ยังไม่บันทึกลง Google Sheet</div>
+</header>
+
+<nav>
+  <button data-tab="vote" class="on">🎤 ให้คะแนน</button>
+  <button data-tab="board">🏆 กระดานคะแนน</button>
+  <button data-tab="admin">🎛️ แอดมิน</button>
+  <button id="sound" aria-label="เปิดหรือปิดเสียง">🔊</button>
+</nav>
+
+<main>
+  <section id="vote">
+    <form id="join" class="card">
+      <h2>ลงทะเบียนกรรมการ</h2>
+      <label>ห้องเรียน<select id="vRoom" class="rooms" required></select></label>
+      <label>เลขที่ของคุณ<input id="vNo" type="number" min="1" max="99" inputmode="numeric" required></label>
+      <label>กลุ่มของคุณ<select id="vGroup" required></select></label>
+      <button class="big">ขึ้นสู่เวที ✨</button>
+    </form>
+    <div id="stage" class="card" hidden>
+      <button id="leave" class="link">เปลี่ยนข้อมูล</button>
+      <div class="live"><b></b> ON STAGE</div>
+      <div id="target" class="target"></div>
+      <p id="msg" role="status"></p>
+      <div id="timer" class="timer" hidden>
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle id="ring" cx="60" cy="60" r="52"/></svg>
+        <span id="sec">10</span>
+      </div>
+      <button id="start" class="big" hidden>⚡ เริ่มให้คะแนน (10 วินาที)</button>
+      <div id="stars" class="stars" hidden></div>
+    </div>
+  </section>
+
+  <section id="board" hidden>
+    <div class="card">
+      <div class="row">
+        <select id="bRoom" class="rooms" aria-label="เลือกห้องเรียน"></select>
+        <button id="refresh" class="mini">↻ รีเฟรช</button>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div id="podium" class="podium"></div>
+      <h3>คะแนนเฉลี่ยทุกกลุ่ม (เต็ม 5)</h3>
+      <div id="chart" class="chart"></div>
+      <div class="scroll"><table>
+        <thead><tr><th>อันดับ</th><th>กลุ่ม</th><th>ผู้โหวต</th><th>รวม</th><th>เฉลี่ย</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="admin" hidden>
+    <form id="login" class="card">
+      <h2>ห้องควบคุมรายการ</h2>
+      <label>รหัส PIN<input id="pin" type="password" required autocomplete="off"></label>
+      <button class="big">เข้าสู่ระบบ</button>
+    </form>
+    <div id="panel" hidden>
+      <div class="card">
+        <h2>ควบคุมเวที</h2>
+        <label>ห้องเรียน<select id="aRoom" class="rooms"></select></label>
+        <label>กลุ่มที่กำลังนำเสนอ<select id="aGroup"></select></label>
+        <div class="row">
+          <button id="open" class="big go">▶ เปิดรับคะแนน</button>
+          <button id="close" class="big stop">■ ปิดรับคะแนน</button>
+        </div>
+        <p id="state" class="count"></p>
+        <button id="reset" class="mini danger">ล้างคะแนนกลุ่มที่เลือก</button>
+      </div>
+      <form id="roomForm" class="card">
+        <h2>จัดการห้องเรียน</h2>
+        <label>ชื่อห้อง<input id="rName" maxlength="40" placeholder="เช่น ม.4/1"></label>
+        <label>จำนวนกลุ่ม<input id="rCount" type="number" min="2" max="30" value="6"></label>
+        <button class="big" name="add">＋ เพิ่มห้องใหม่</button>
+        <div class="row">
+          <button class="mini" name="edit">บันทึกแก้ไขห้องที่เลือก</button>
+          <button class="mini danger" name="del">ลบห้องที่เลือก</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+<div id="toast" role="alert"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
